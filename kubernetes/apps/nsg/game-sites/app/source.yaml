@@ -1,0 +1,14 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: game-sites
+spec:
+  interval: 5m
+  url: oci://git.noshamegames.com/games/charts/game-sites
+  ref:
+    semver: ">=0.1.0 <1.0.0"
+  secretRef:
+    name: gitea-registry
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy

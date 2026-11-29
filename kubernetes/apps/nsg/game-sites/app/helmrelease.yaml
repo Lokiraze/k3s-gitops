@@ -1,0 +1,9 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: game-sites
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: game-sites
+  interval: 30m

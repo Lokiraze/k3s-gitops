@@ -13,3 +13,4 @@ resources:
 - tds/ks.yaml
 - tactics/bootstrap-ks.yaml
 - tactics/ks.yaml
+- game-sites/ks.yaml
