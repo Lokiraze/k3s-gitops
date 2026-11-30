@@ -56,7 +56,7 @@ def test_vaultwarden_persists_actual_data_and_frigate_uses_secret_env():
 
 
 def test_namespace_local_substitution_and_external_routes():
-    for rel in ['default/homepage', 'default/theme-park', 'network/external']:
+    for rel in ['default/homepage', 'default/theme-park', 'network/external', 'nsg/game-sites']:
         ks = yaml.safe_load((ROOT / 'kubernetes/apps' / rel / 'ks.yaml').read_text())
         assert ks['spec']['postBuild']['substituteFrom'] == [{'kind': 'Secret', 'name': 'cluster-secrets'}]
         if rel == 'network/external':

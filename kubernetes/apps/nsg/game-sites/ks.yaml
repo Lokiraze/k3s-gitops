@@ -8,6 +8,10 @@ spec:
     - name: cluster-apps-nsg-dependencies
   interval: 30m
   path: ./kubernetes/apps/nsg/game-sites/app
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-secrets
   prune: true
   sourceRef:
     kind: GitRepository
