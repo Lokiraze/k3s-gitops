@@ -44,7 +44,7 @@ spec:
           app:
             image:
               repository: barassistant/server
-              tag: 6.13.1@sha256:4117a0e73c94b505557683118c134f7f011b6719e546f062687331e44df5774e
+              tag: 6.14.0@sha256:0a1f1588eaaef8269a11343d0d5f8ee45863e65265bb2f5d9e6db04e6861cad6
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
