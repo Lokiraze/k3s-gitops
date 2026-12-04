@@ -40,7 +40,7 @@ spec:
           podfetch:
             image:
               repository: samuel19982/podfetch
-              tag: latest@sha256:3a0ad34c00120982728f1feaf6feed58d07f9c24ef70ab264eb9453aab7823c7
+              tag: latest@sha256:6d9a5277fa88945cd1b87d76449146c12f28efae2a835a510ab4bb804e0b1e4c
             env:
               TZ: ${TIMEZONE}
               DATABASE_URL: sqlite:///app/db/podcast.db
