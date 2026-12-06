@@ -37,7 +37,7 @@ spec:
           lazylibrarian:
             image:
               repository: ghcr.io/linuxserver/lazylibrarian
-              tag: latest@sha256:f2953d96f10cc687156761b1c18c99e54e2e21d9750a3383cab3c334a1cc925e
+              tag: latest@sha256:2bd2c326b1b0fc94c1190d07548b04b5c48fbef8c12a28f6d52e3a4f69e66b6b
             env:
               TZ: ${TIMEZONE}
               PUID: '568'
