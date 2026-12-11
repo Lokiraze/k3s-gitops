@@ -40,7 +40,7 @@ spec:
           lidarr:
             image:
               repository: ghcr.io/linuxserver/lidarr
-              tag: latest@sha256:3f8b3852b29be71c5cc3d070350d9993931323c96d0fadfbc64235794b3fc1af
+              tag: latest@sha256:d5d36bde027db0f0a220998405133b91f2e0bb72126a581677457c05a251d6e4
             env:
               LIDARR__AUTH__METHOD: External
               LIDARR__AUTH__REQUIRED: Enabled
