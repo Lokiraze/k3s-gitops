@@ -49,7 +49,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: nginx
-          image: docker.io/nginxinc/nginx-unprivileged:1.30.0-alpine@sha256:808f7846d21a9c94cf53833e8807a00a33fd0b65cc47fb05b79efe366c2d201f
+          image: docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
           command: [nginx]
           args: [-g, daemon off;, -c, /config/nginx.conf]
           ports:
