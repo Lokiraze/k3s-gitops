@@ -40,7 +40,7 @@ def available_artifacts():
         with urlopen(request, context=tls, timeout=10) as response:
             artifact = json.load(response).get("status", {}).get("artifact")
         if not artifact:
-            raise RuntimeError(f"Waiting for Flux to fetch {name}")
+            continue
         path = PurePosixPath(artifact["path"])
         if path.parent != PurePosixPath("ocirepository", namespace, name) or path.suffix != ".gz":
             raise ValueError(f"Unexpected Flux artifact path for {name}")
@@ -100,11 +100,24 @@ def prepare_sites(bundles, stage):
     content.mkdir()
     landing = ["# No Shame Games Docs", "", "Game design, rules, and development notes.", ""]
     design = stage / "design"
-    shutil.copytree(bundles / "colony/storybook-hub", design)
-    require_files(design, "index.html", "index.json")
+    hub = bundles / "colony/storybook-hub"
+    if (bundles / "colony").is_dir():
+        require_files(hub, "index.html", "index.json")
+        shutil.copytree(hub, design)
+    else:
+        design.mkdir()
     for slug, (repository, title) in GAMES.items():
         bundle = bundles / slug
         game_docs = content / slug
+        game_index = game_docs / "index.md"
+        landing.append(f"- [{title}]({slug}/index.md)")
+        if not bundle.is_dir():
+            game_docs.mkdir()
+            game_index.write_text(
+                f"# {title}\n\nDocs will appear after the game's first publish.\n",
+                encoding="utf-8",
+            )
+            continue
         shutil.copytree(bundle / "docs", game_docs)
         pages = sorted((bundle / "docs").rglob("*.md"))
         if not pages:
@@ -116,7 +129,6 @@ def prepare_sites(bundles, stage):
             for name in ("DESIGN.md", "RULES.md"):
                 add_edit_link(bundle / name, game_docs / name, repository, Path(name))
 
-        game_index = game_docs / "index.md"
         if not game_index.exists():
             links = [
                 f"- [{page.stem.replace('-', ' ').title()}]({page.name})"
@@ -130,23 +142,27 @@ def prepare_sites(bundles, stage):
                 "\n".join([f"# {title}", "", f"[Storybook previews]({design_url}/{slug}/)", "", *links, ""]),
                 encoding="utf-8",
             )
-        landing.append(f"- [{title}]({slug}/index.md)")
         storybook = bundle / "storybook"
         require_files(storybook, "index.html", "index.json", "admin/index.html", "admin/index.json")
         shutil.copytree(storybook, design / slug)
-    landing.extend(["", f"[Design Library and Storybooks]({design_url}/)", ""])
+    if hub.is_dir():
+        landing.extend(["", f"[Design Library and Storybooks]({design_url}/)"])
+    landing.append("")
     (content / "index.md").write_text("\n".join(landing), encoding="utf-8")
     shutil.copyfile(CONFIG / "zensical.toml", stage / "zensical.toml")
     subprocess.run(["zensical", "build", "--clean"], cwd=stage, check=True, timeout=120)
-    require_files(stage / "docs", "index.html", "search.json")
+    require_files(stage / "docs", "index.html", "search.json", *(f"{slug}/index.html" for slug in GAMES))
 
 
 def refresh(artifacts):
     current = SITE / "current"
     revisions = {slug: artifact["digest"] for slug, artifact in artifacts.items()}
     published = current / "revisions.json"
-    if published.exists() and json.loads(published.read_text()) == revisions:
-        return
+    if published.exists():
+        previous = json.loads(published.read_text())
+        # Keep serving previously published games if an artifact becomes unavailable.
+        if previous == revisions or previous.keys() - revisions.keys():
+            return
 
     stage = Path(tempfile.mkdtemp(dir=SITE, prefix="build-"))
     next_site = SITE / "next"
@@ -177,6 +193,8 @@ def refresh(artifacts):
 if __name__ == "__main__":
     while True:
         try:
+            if not (SITE / "current").is_symlink():
+                refresh({})
             refresh(available_artifacts())
         except (OSError, ValueError, KeyError, RuntimeError, tarfile.TarError, subprocess.SubprocessError) as error:
             print(f"Site refresh failed: {error}")
