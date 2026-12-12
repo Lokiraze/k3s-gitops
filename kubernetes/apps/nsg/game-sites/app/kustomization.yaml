@@ -3,6 +3,14 @@ kind: Kustomization
 namespace: nsg
 resources:
   - source.yaml
-  - helmrelease.yaml
+  - artifact-reader.yaml
+  - deployment.yaml
+  - service.yaml
   - httproute.yaml
   - design-route.yaml
+configMapGenerator:
+  - name: game-sites-config
+    files:
+      - sync.py
+      - nginx.conf
+      - zensical.toml

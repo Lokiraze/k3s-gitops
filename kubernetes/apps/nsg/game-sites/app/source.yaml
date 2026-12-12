@@ -1,14 +1,59 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
-  name: game-sites
+  name: game-sites-colony
 spec:
   interval: 5m
-  url: oci://git.noshamegames.com/games/charts/game-sites
+  url: oci://git.noshamegames.com/games/colony-site
   ref:
-    semver: ">=0.1.0 <1.0.0"
+    tag: main
   secretRef:
     name: gitea-registry
   layerSelector:
-    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    mediaType: application/vnd.cncf.flux.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: game-sites-tactics
+spec:
+  interval: 5m
+  url: oci://git.noshamegames.com/games/tactics-site
+  ref:
+    tag: main
+  secretRef:
+    name: gitea-registry
+  layerSelector:
+    mediaType: application/vnd.cncf.flux.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: game-sites-tds
+spec:
+  interval: 5m
+  url: oci://git.noshamegames.com/games/tds-site
+  ref:
+    tag: main
+  secretRef:
+    name: gitea-registry
+  layerSelector:
+    mediaType: application/vnd.cncf.flux.content.v1.tar+gzip
+    operation: copy
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: game-sites-steamtactics
+spec:
+  interval: 5m
+  url: oci://git.noshamegames.com/games/steamtactics-site
+  ref:
+    tag: main
+  secretRef:
+    name: gitea-registry
+  layerSelector:
+    mediaType: application/vnd.cncf.flux.content.v1.tar+gzip
     operation: copy

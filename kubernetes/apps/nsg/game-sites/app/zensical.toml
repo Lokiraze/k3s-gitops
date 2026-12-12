@@ -1,0 +1,8 @@
+[project]
+site_name = "No Shame Games Docs"
+site_url = "https://docs.${SECRET_DOMAIN}/"
+docs_dir = "content"
+site_dir = "docs"
+
+[project.theme]
+features = ["navigation.indexes", "navigation.sections", "search.highlight"]

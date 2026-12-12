@@ -3,6 +3,8 @@
 - [Game docs](https://docs.lokiraze.dev/) has one search and navigation for the four games and a single link on Homepage.
 - [Design Library](https://design.lokiraze.dev/) composes the player and admin Storybooks. Direct links include `/colony/` and `/colony/admin/`.
 
-Both routes use the internal Envoy gateway. The private Gitea `games/game-sites` publisher supplies the OCI chart and image, which Flux reads using `gitea-registry`.
+Both routes use the internal Envoy gateway. Each game's **Publish game site** workflow packages its Markdown, assets, and Storybooks on changes to `main`. Colony also builds the shared Storybook manager. Flux fetches the four content bundles from the private Gitea registry using `gitea-registry`.
 
-Flux deploys the sites after these manifests reach `main` and the first chart is published. After reconciliation, verify the Game Docs link on Homepage and open a design preview from the shared sidebar and its direct path.
+The Deployment combines the bundles into one Zensical site and serves both sites with Nginx. The first build needs a successful publish from each game. After that, a failed refresh leaves the last successful build serving.
+
+Use `kubectl -n nsg get ocirepositories` to check whether artifacts have arrived and `kubectl -n nsg logs deploy/game-sites -c sync` to check the site build. Verify the Game Docs link on Homepage and open a Storybook preview from the shared sidebar and its direct path.

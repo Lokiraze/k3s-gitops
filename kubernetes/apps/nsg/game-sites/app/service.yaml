@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: game-sites
+spec:
+  selector:
+    app.kubernetes.io/name: game-sites
+  ports:
+    - name: docs
+      port: 8080
+      targetPort: docs
+    - name: design
+      port: 8081

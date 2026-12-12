@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: game-sites
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: game-sites
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: game-sites
+    spec:
+      serviceAccountName: game-sites
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sync
+          image: docker.io/zensical/zensical:0.1.4@sha256:864dd487a93dc06ff911a5ae600d255a0ad1251e8facad84382130ae28509b4d
+          command: [python, -u, /config/sync.py]
+          env:
+            - name: DESIGN_URL
+              value: https://design.${SECRET_DOMAIN}
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+            - name: site
+              mountPath: /site
+            - name: tmp
+              mountPath: /tmp
+        - name: nginx
+          image: docker.io/nginxinc/nginx-unprivileged:1.30.0-alpine@sha256:808f7846d21a9c94cf53833e8807a00a33fd0b65cc47fb05b79efe366c2d201f
+          command: [nginx]
+          args: [-g, daemon off;, -c, /config/nginx.conf]
+          ports:
+            - name: docs
+              containerPort: 8080
+            - name: design
+              containerPort: 8081
+          readinessProbe:
+            httpGet:
+              path: /
+              port: docs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext: *restricted
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: site
+              mountPath: /site
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: game-sites-config
+        - name: api-access
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+        - name: site
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
