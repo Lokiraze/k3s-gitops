@@ -18,6 +18,22 @@ spec:
   hostnames:
   - calibre.${SECRET_DOMAIN}
   rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /opds
+    - path:
+        type: PathPrefix
+        value: /get
+    - path:
+        type: PathPrefix
+        value: /comic-manifest
+    - path:
+        type: PathPrefix
+        value: /comic-page
+    backendRefs:
+    - name: calibre
+      port: 8124
   - backendRefs:
     - name: calibre
       port: 8123

@@ -13,3 +13,7 @@ spec:
     port: 8123
     protocol: TCP
     targetPort: 8123
+  - name: content
+    port: 8124
+    protocol: TCP
+    targetPort: 8124

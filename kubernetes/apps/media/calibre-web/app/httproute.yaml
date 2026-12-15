@@ -21,8 +21,9 @@ spec:
   - filters:
     - type: RequestHeaderModifier
       requestHeaderModifier:
-        # WSGI maps underscores and hyphens to the same header key.
+        # Block proxy identity headers while the saved login setting is cleared.
         remove:
+        - Remote-User
         - Remote_User
     backendRefs:
     - name: calibre-web

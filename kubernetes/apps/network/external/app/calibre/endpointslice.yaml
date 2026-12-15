@@ -12,6 +12,9 @@ ports:
 - port: 8123
   name: http
   protocol: TCP
+- port: 8124
+  name: content
+  protocol: TCP
 endpoints:
 - addresses:
   - ${NFS_SERVER}

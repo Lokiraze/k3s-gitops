@@ -98,7 +98,7 @@ spec:
             - /bin/sh
             - -ec
             - test "$(cat /restore/.restore-verified)" = "calibre-web-config"; test -s /restore/app.db
-          configure-proxy-auth:
+          disable-proxy-auth:
             dependsOn: verify-restored-data
             image: *calibre-web-image
             securityContext:
@@ -110,18 +110,10 @@ spec:
             - |
               import sqlite3
 
-              with sqlite3.connect("file:/config/app.db?mode=rw", uri=True, autocommit=False) as db:
-                  if not db.execute("SELECT 1 FROM settings LIMIT 1").fetchone():
-                      raise SystemExit("Calibre-Web has no saved settings")
-                  columns = {column[1] for column in db.execute("PRAGMA table_info(settings)")}
-                  if "config_reverse_proxy_trusted_ips" not in columns:
-                      db.execute("ALTER TABLE settings ADD COLUMN config_reverse_proxy_trusted_ips VARCHAR")
-                  # The NetworkPolicy restricts sources within the pod CIDR to the internal gateway.
+              with sqlite3.connect("file:/config/app.db?mode=rw", uri=True) as db:
                   db.execute("""
-                      UPDATE settings SET
-                        config_allow_reverse_proxy_header_login = 1,
-                        config_reverse_proxy_login_header_name = 'Remote-User',
-                        config_reverse_proxy_trusted_ips = '10.42.0.0/16,::ffff:10.42.0.0/112'
+                      UPDATE settings SET config_allow_reverse_proxy_header_login = 0
+                      WHERE config_allow_reverse_proxy_header_login = 1
                   """)
     service:
       main:
@@ -142,7 +134,7 @@ spec:
             verify-restored-data:
             - path: /restore
               readOnly: true
-            configure-proxy-auth:
+            disable-proxy-auth:
             - path: /config
       books:
         enabled: true
