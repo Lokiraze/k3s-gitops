@@ -50,7 +50,10 @@ def test_game_admin_routes_require_authelia_and_csrf_protection():
     ]
     grant = read(AUTH / 'referencegrant.yaml')['spec']
     assert {'group': 'gateway.envoyproxy.io', 'kind': 'SecurityPolicy', 'namespace': 'nsg'} in grant['from']
-    assert {'name': 'cluster-apps-authelia'} in read(access / 'ks.yaml')['spec']['dependsOn']
+    dependencies = read(access / 'ks.yaml')['spec']['dependsOn']
+    assert {'name': 'cluster-apps-authelia'} in dependencies
+    gateway_namespace = read(ROOT / 'kubernetes/apps/network/kustomization.yaml')['namespace']
+    assert {'name': 'envoy-gateway', 'namespace': gateway_namespace} in dependencies
     for name in ('colony', 'tactics', 'tds', 'steamtactics'):
         assert {'name': 'nsg-admin-access'} in read(nsg / name / 'ks.yaml')['spec']['dependsOn']
 

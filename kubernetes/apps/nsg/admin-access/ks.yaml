@@ -7,6 +7,7 @@ spec:
   dependsOn:
     - name: cluster-apps-authelia
     - name: envoy-gateway
+      namespace: network
   interval: 30m
   path: ./kubernetes/apps/nsg/admin-access/app
   prune: true
