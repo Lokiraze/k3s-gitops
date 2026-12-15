@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 
 import pytest
 import yaml
@@ -23,7 +24,7 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
     assert access['rules'] == [{
         'domain': [host + '.${SECRET_DOMAIN}' for _, host, _ in APPS]
         + ['zwave.${SECRET_DOMAIN}', 'cctv.${SECRET_DOMAIN}', 'librarian.${SECRET_DOMAIN}', 'cleanuparr.${SECRET_DOMAIN}', 'sports.${SECRET_DOMAIN}']
-        + [host + '.${SECRET_DOMAIN}' for host in GAME_ADMINS],
+        + [host + '.${SECRET_DOMAIN}' for host in GAME_ADMINS] + ['read.${SECRET_DOMAIN}'],
         'subject': 'user:lokiraze', 'policy': 'one_factor',
     }]
     policy = read(directory / 'securitypolicy.yaml')['spec']
@@ -33,6 +34,68 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
     assert policy['extAuth']['failOpen'] is False
     assert policy['extAuth']['http']['path'] == '/api/authz/ext-authz/'
     assert read(AUTH / 'httproute.yaml')['spec']['parentRefs'][0]['name'] == 'envoy-internal'
+
+
+def test_calibre_web_sso_preserves_opds_authentication():
+    directory = ROOT / 'kubernetes/apps/media/calibre-web/app'
+    ui = read(directory / 'httproute.yaml')['spec']
+    policy = read(directory / 'securitypolicy.yaml')['spec']
+    assert policy['targetRefs'] == [{
+        'group': 'gateway.networking.k8s.io', 'kind': 'HTTPRoute', 'name': 'calibre-web',
+    }]
+    assert policy['extAuth']['failOpen'] is False
+    assert policy['extAuth']['http'] == {
+        'backendRefs': [{'name': 'authelia', 'namespace': 'security', 'port': 9091}],
+        'path': '/api/authz/ext-authz/', 'headersToBackend': ['Remote-User'],
+    }
+    opds = read(directory / 'opds-httproute.yaml')['spec']
+    assert opds['hostnames'] == ui['hostnames'] == ['read.${SECRET_DOMAIN}']
+    assert opds['parentRefs'] == ui['parentRefs']
+    assert opds['rules'] == [{
+        'matches': [{'path': {'type': 'PathPrefix', 'value': '/opds'}}],
+        'filters': [{
+            'type': 'RequestHeaderModifier',
+            'requestHeaderModifier': {'remove': ['Remote-User', 'Remote_User', 'X-Script-Name', 'X_Script_Name']},
+        }],
+        'backendRefs': [{'name': 'calibre-web', 'port': 8083}],
+    }]
+    network = read(directory / 'networkpolicy.yaml')['spec']
+    assert network['podSelector'] == {'matchLabels': {'app.kubernetes.io/name': 'calibre-web'}}
+    assert network['ingress'] == [{
+        'from': [{
+            'namespaceSelector': {'matchLabels': {'kubernetes.io/metadata.name': 'network'}},
+            'podSelector': {'matchLabels': {'gateway.envoyproxy.io/owning-gateway-name': 'envoy-internal'}},
+        }],
+        'ports': [{'protocol': 'TCP', 'port': 8083}],
+    }]
+    resources = read(directory / 'kustomization.yaml')['resources']
+    assert {'./securitypolicy.yaml', './opds-httproute.yaml', './networkpolicy.yaml'} <= set(resources)
+    assert {'name': 'cluster-apps-authelia'} in read(directory.parent / 'ks.yaml')['spec']['dependsOn']
+
+
+def test_calibre_web_enables_proxy_login_on_a_restored_database(tmp_path):
+    directory = ROOT / 'kubernetes/apps/media/calibre-web/app'
+    controller = read(directory / 'helmrelease.yaml')['spec']['values']['controllers']['main']
+    init = controller['initContainers']['configure-proxy-auth']
+    assert init['dependsOn'] == 'verify-restored-data'
+    assert init['image'] == controller['containers']['calibre-web']['image']
+
+    database = tmp_path / 'app.db'
+    with sqlite3.connect(database) as db:
+        db.executescript('''
+            CREATE TABLE settings (config_allow_reverse_proxy_header_login BOOLEAN,
+                                   config_reverse_proxy_login_header_name VARCHAR, config_anonbrowse INTEGER);
+            INSERT INTO settings VALUES (0, NULL, 0);
+            CREATE TABLE user (name VARCHAR);
+            INSERT INTO user VALUES ('lokiraze');
+        ''')
+
+    command = init['command'][-1].replace('/config/app.db', str(database))
+    for _ in range(2):
+        exec(command, {})
+    with sqlite3.connect(database) as db:
+        assert db.execute('SELECT * FROM settings').fetchall() == [(1, 'Remote-User', 0, '10.42.0.0/16')]
+        assert db.execute('SELECT name FROM user').fetchall() == [('lokiraze',)]
 
 
 def test_game_admin_routes_require_authelia_and_csrf_protection():

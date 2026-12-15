@@ -29,6 +29,7 @@ access_control:
     - tactics-admin.${SECRET_DOMAIN}
     - tds-admin.${SECRET_DOMAIN}
     - steamtactics-admin.${SECRET_DOMAIN}
+    - read.${SECRET_DOMAIN}
     subject: user:lokiraze
     policy: one_factor
 session:
