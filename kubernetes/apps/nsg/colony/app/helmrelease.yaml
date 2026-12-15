@@ -20,7 +20,8 @@ spec:
       nodeSelector:
         kubernetes.io/arch: amd64
     admin:
-      enabled: false
+      enabled: true
+      existingSecret: colony-api-runtime
     server:
       existingSecret: colony-server-runtime
       savesClaim: colony-saves
@@ -34,6 +35,7 @@ spec:
         namespace: network
         sectionName: https
       apiHost: colony.lokiraze.dev
+      adminHost: colony-admin.lokiraze.dev
   postRenderers:
   - kustomize:
       patches:

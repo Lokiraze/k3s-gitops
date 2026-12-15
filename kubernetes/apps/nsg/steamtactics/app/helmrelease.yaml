@@ -24,9 +24,9 @@ spec:
         limits:
           memory: 256Mi
     admin:
-      enabled: false
+      enabled: true
     adminWeb:
-      enabled: false
+      enabled: true
     playerWeb:
       nodeSelector:
         kubernetes.io/arch: amd64
@@ -59,6 +59,14 @@ spec:
       player:
         enabled: true
         hostname: steamtactics.lokiraze.dev
+      admin:
+        enabled: true
+        hostname: steamtactics-admin.lokiraze.dev
+        gatewayAuthenticationReady: true
+        gatewayNamespaceSelector:
+          kubernetes.io/metadata.name: network
+        gatewayPodSelector:
+          gateway.envoyproxy.io/owning-gateway-name: envoy-internal
   postRenderers:
   - kustomize:
       patches:

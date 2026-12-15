@@ -34,3 +34,22 @@ spec:
       - name: envoy-internal
         namespace: network
         sectionName: https
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          group: gateway.networking.k8s.io
+          version: v1
+          kind: HTTPRoute
+          name: identity-portal
+        patch: |
+          apiVersion: gateway.networking.k8s.io/v1
+          kind: HTTPRoute
+          metadata:
+            name: identity-portal
+            annotations:
+              gethomepage.dev/enabled: "true"
+              gethomepage.dev/name: Game Portal
+              gethomepage.dev/group: Games
+              gethomepage.dev/icon: mdi-gamepad-variant
+              gethomepage.dev/href: https://nsg.lokiraze.dev

@@ -7,7 +7,8 @@ and selects amd64 nodes for its API, player and server.
 The LAN player origin is `https://tactics.lokiraze.dev` (standalone shell at
 `/tactics`). Identity's `/games/tactics` federation assets redirect to this origin;
 Tactics owns its own `/api` proxy. Login remains in the Identity portal at
-`https://nsg.lokiraze.dev/tactics`. The privileged admin service is disabled.
+`https://nsg.lokiraze.dev/tactics`. The internal [admin panel](https://tactics-admin.lokiraze.dev/)
+uses Authelia.
 
 Bootstrap creates the `tactics` PostgreSQL role/database on the shared server and
 loads the catalog only when the public schema is empty. The seed is copied from

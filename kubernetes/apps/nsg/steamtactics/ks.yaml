@@ -13,6 +13,7 @@ spec:
   dependsOn:
   - name: steamtactics-bootstrap
   - name: agones
+  - name: nsg-admin-access
   targetNamespace: nsg
   wait: false
   timeout: 10m

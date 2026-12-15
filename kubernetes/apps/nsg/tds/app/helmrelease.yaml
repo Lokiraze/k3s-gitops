@@ -23,7 +23,8 @@ spec:
         limits:
           memory: 256Mi
     admin:
-      enabled: false
+      enabled: true
+      authenticatedAccess: true
     player:
       nodeSelector:
         kubernetes.io/arch: amd64

@@ -8,6 +8,7 @@ AUTH = ROOT / 'kubernetes/apps/security/authelia/app'
 SONARR = ROOT / 'kubernetes/apps/media/sonarr/app'
 APPS = [('sonarr', 'tv', 80), ('radarr', 'movies', 80), ('lidarr', 'grooves', 8686),
         ('prowlarr', 'prowlarr', 80), ('bazarr', 'bazarr', 6767), ('whisparr', 'whisparr', 6969)]
+GAME_ADMINS = ['colony-admin', 'tactics-admin', 'tds-admin', 'steamtactics-admin']
 
 
 def read(path):
@@ -20,7 +21,9 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
     access = read(AUTH / 'configuration.yaml')['access_control']
     assert access['default_policy'] == 'deny'
     assert access['rules'] == [{
-        'domain': [host + '.${SECRET_DOMAIN}' for _, host, _ in APPS] + ['zwave.${SECRET_DOMAIN}', 'cctv.${SECRET_DOMAIN}', 'librarian.${SECRET_DOMAIN}', 'cleanuparr.${SECRET_DOMAIN}', 'sports.${SECRET_DOMAIN}'],
+        'domain': [host + '.${SECRET_DOMAIN}' for _, host, _ in APPS]
+        + ['zwave.${SECRET_DOMAIN}', 'cctv.${SECRET_DOMAIN}', 'librarian.${SECRET_DOMAIN}', 'cleanuparr.${SECRET_DOMAIN}', 'sports.${SECRET_DOMAIN}']
+        + [host + '.${SECRET_DOMAIN}' for host in GAME_ADMINS],
         'subject': 'user:lokiraze', 'policy': 'one_factor',
     }]
     policy = read(directory / 'securitypolicy.yaml')['spec']
@@ -30,6 +33,26 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
     assert policy['extAuth']['failOpen'] is False
     assert policy['extAuth']['http']['path'] == '/api/authz/ext-authz/'
     assert read(AUTH / 'httproute.yaml')['spec']['parentRefs'][0]['name'] == 'envoy-internal'
+
+
+def test_game_admin_routes_require_authelia_and_csrf_protection():
+    nsg = ROOT / 'kubernetes/apps/nsg'
+    access = nsg / 'admin-access'
+    policy = read(access / 'app/securitypolicy.yaml')['spec']
+    assert policy['targetRefs'] == [
+        {'group': 'gateway.networking.k8s.io', 'kind': 'HTTPRoute', 'name': name}
+        for name in ('colony-colony-admin', 'tactics-tactics-admin', 'tds-admin', 'steamtactics-admin-web')
+    ]
+    assert policy['csrf'] == {}
+    assert policy['extAuth']['failOpen'] is False
+    assert policy['extAuth']['http']['backendRefs'] == [
+        {'name': 'authelia', 'namespace': 'security', 'port': 9091},
+    ]
+    grant = read(AUTH / 'referencegrant.yaml')['spec']
+    assert {'group': 'gateway.envoyproxy.io', 'kind': 'SecurityPolicy', 'namespace': 'nsg'} in grant['from']
+    assert {'name': 'cluster-apps-authelia'} in read(access / 'ks.yaml')['spec']['dependsOn']
+    for name in ('colony', 'tactics', 'tds', 'steamtactics'):
+        assert {'name': 'nsg-admin-access'} in read(nsg / name / 'ks.yaml')['spec']['dependsOn']
 
 
 @pytest.mark.parametrize('app,host,port', APPS)

@@ -10,6 +10,7 @@ spec:
   dependsOn:
   - name: colony-database
   - name: agones
+  - name: nsg-admin-access
   sourceRef:
     kind: GitRepository
     name: flux-system

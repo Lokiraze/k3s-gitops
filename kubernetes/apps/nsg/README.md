@@ -61,6 +61,26 @@ storage, so a pod replacement can recover data but Odin must be available.
 After this change is merged, verify `aof_enabled:1`, `aof_last_write_status:ok`,
 and a disposable key surviving a Redis restart before deploying game state.
 
+## Game admin panels
+
+The game admin panels use internal Envoy with Authelia access for `user:lokiraze`.
+The gateway checks the request origin on writes, and NetworkPolicies restrict backend access.
+Flux applies the shared admin access configuration before enabling the game admin workloads.
+
+- [Colony admin](https://colony-admin.lokiraze.dev/)
+- [Tactics Battle Arena admin](https://tactics-admin.lokiraze.dev/)
+- [Top Down Shooter admin](https://tds-admin.lokiraze.dev/)
+- [SteamTactics admin](https://steamtactics-admin.lokiraze.dev/)
+
+After deployment, verify that signed-out visitors are sent to Authelia, other
+accounts are denied, and the authorized account can load each panel and read
+its data. Verify that a cross-origin write is rejected.
+
+The SteamTactics admin proxy reads its game admin token and Identity admin JWT
+from the SOPS-encrypted `steamtactics-runtime` Secret. The Identity JWT expires
+on 2027-12-15 UTC. Renew it with Identity's admin signing key and restart the
+`steamtactics-admin-web` Deployment to pick up the new token.
+
 ## Colony
 
 The `colony` Flux Kustomization follows stable chart versions `>=0.0.2 <1.0.0`
@@ -75,7 +95,7 @@ separate database or supported key prefix for subsequent games. The API is LAN
 only at `https://colony.lokiraze.dev`; this is an API for the native client, not a
 player website. Identity remains `https://nsg.lokiraze.dev`.
 
-Admin is disabled because the shipped admin service lacks user authentication.
+The embedded admin shares the game database and uses the protected LAN route above.
 The Fleet has one server, pinned to Odin with a retained 5Gi local save claim
 at `/var/lib/homelab/app-data/colony-saves`. This does not preallocate 5Gi or impose
 a filesystem quota. Multiple rolling-update pods can mount the RWO claim on the
@@ -116,7 +136,7 @@ SteamTactics host serves only a signed-out preview and assets; it is not a
 replacement login flow. Browser federation, login and a real completed match
 must be verified after installation.
 
-Admin/API administration and admin web are disabled pending authenticated access.
+The admin web proxy uses the protected LAN route above and calls the private admin API.
 The same Agones 1.61.0 `maxUnavailable: 1` post-render compatibility override used
 for Colony is applied to this chart's room Fleet. One ready room provides initial
 capacity; multiple simultaneous games may require increasing room replicas.
@@ -134,4 +154,4 @@ The [Tactics deployment](tactics/README.md) follows stable private chart version
 authenticated NATS and one Agones server. Identity serves the signed-in player at
 `https://nsg.lokiraze.dev/tactics`; its federation assets redirect to the LAN-only
 `https://tactics.lokiraze.dev` origin, which also proxies the game API. Bootstrap
-seeds only an empty database. Admin remains disabled.
+seeds only an empty database. The admin uses the protected LAN route above.

@@ -6,7 +6,8 @@ versions `>=0.0.2 <1.0.0`. The chart supplies immutable image digests.
 The internal player origin is `https://tds.lokiraze.dev` (standalone shell at
 `/tds`). Identity's `/games/tds` federation assets redirect to this origin;
 TDS owns its own `/api` proxy. Login remains in the Identity portal at
-`https://nsg.lokiraze.dev`. The privileged admin service is disabled.
+`https://nsg.lokiraze.dev`. The internal [admin panel](https://tds-admin.lokiraze.dev/)
+uses Authelia.
 
 Bootstrap creates the `tds` PostgreSQL role/database on the shared server and
 loads the catalog from `top-down-shooter` tag `v0.0.2`, `config/seed.sql`, only

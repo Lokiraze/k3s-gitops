@@ -11,6 +11,9 @@ spec:
   - group: gateway.envoyproxy.io
     kind: SecurityPolicy
     namespace: home
+  - group: gateway.envoyproxy.io
+    kind: SecurityPolicy
+    namespace: nsg
   to:
   - group: ''
     kind: Service

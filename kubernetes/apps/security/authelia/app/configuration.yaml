@@ -25,6 +25,10 @@ access_control:
     - librarian.${SECRET_DOMAIN}
     - cleanuparr.${SECRET_DOMAIN}
     - sports.${SECRET_DOMAIN}
+    - colony-admin.${SECRET_DOMAIN}
+    - tactics-admin.${SECRET_DOMAIN}
+    - tds-admin.${SECRET_DOMAIN}
+    - steamtactics-admin.${SECRET_DOMAIN}
     subject: user:lokiraze
     policy: one_factor
 session:

@@ -23,7 +23,14 @@ spec:
         limits:
           memory: 256Mi
     admin:
-      enabled: false
+      enabled: true
+      authenticatedAccess: true
+      allowedNamespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: network
+      allowedPodSelector:
+        matchLabels:
+          gateway.envoyproxy.io/owning-gateway-name: envoy-internal
     player:
       nodeSelector:
         kubernetes.io/arch: amd64
@@ -65,3 +72,6 @@ spec:
       player:
         enabled: true
         hostname: tactics.lokiraze.dev
+      admin:
+        enabled: true
+        hostname: tactics-admin.lokiraze.dev
