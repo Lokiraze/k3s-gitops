@@ -121,7 +121,7 @@ spec:
                       UPDATE settings SET
                         config_allow_reverse_proxy_header_login = 1,
                         config_reverse_proxy_login_header_name = 'Remote-User',
-                        config_reverse_proxy_trusted_ips = '10.42.0.0/16'
+                        config_reverse_proxy_trusted_ips = '10.42.0.0/16,::ffff:10.42.0.0/112'
                   """)
     service:
       main:

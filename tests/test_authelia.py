@@ -1,5 +1,5 @@
-from pathlib import Path
 import sqlite3
+from pathlib import Path
 
 import pytest
 import yaml
@@ -39,6 +39,10 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
 def test_calibre_web_sso_preserves_opds_authentication():
     directory = ROOT / 'kubernetes/apps/media/calibre-web/app'
     ui = read(directory / 'httproute.yaml')['spec']
+    assert ui['rules'][0]['filters'] == [{
+        'type': 'RequestHeaderModifier',
+        'requestHeaderModifier': {'remove': ['Remote_User']},
+    }]
     policy = read(directory / 'securitypolicy.yaml')['spec']
     assert policy['targetRefs'] == [{
         'group': 'gateway.networking.k8s.io', 'kind': 'HTTPRoute', 'name': 'calibre-web',
@@ -94,7 +98,9 @@ def test_calibre_web_enables_proxy_login_on_a_restored_database(tmp_path):
     for _ in range(2):
         exec(command, {})
     with sqlite3.connect(database) as db:
-        assert db.execute('SELECT * FROM settings').fetchall() == [(1, 'Remote-User', 0, '10.42.0.0/16')]
+        assert db.execute('SELECT * FROM settings').fetchall() == [
+            (1, 'Remote-User', 0, '10.42.0.0/16,::ffff:10.42.0.0/112'),
+        ]
         assert db.execute('SELECT name FROM user').fetchall() == [('lokiraze',)]
 
 

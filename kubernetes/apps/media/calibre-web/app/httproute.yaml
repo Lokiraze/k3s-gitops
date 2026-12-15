@@ -18,6 +18,12 @@ spec:
   hostnames:
   - read.${SECRET_DOMAIN}
   rules:
-  - backendRefs:
+  - filters:
+    - type: RequestHeaderModifier
+      requestHeaderModifier:
+        # WSGI maps underscores and hyphens to the same header key.
+        remove:
+        - Remote_User
+    backendRefs:
     - name: calibre-web
       port: 8083
