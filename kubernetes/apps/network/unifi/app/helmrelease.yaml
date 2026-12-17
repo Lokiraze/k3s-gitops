@@ -107,7 +107,7 @@ spec:
           mongodb:
             image:
               repository: docker.io/library/mongo
-              tag: 8.0.34@sha256:b9924c330a8bbc5800fe9c69f04a84e221eca7b28fd049a0354147d9908fa142
+              tag: 9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
             args:
             - --bind_ip
             - 127.0.0.1
