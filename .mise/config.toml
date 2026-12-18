@@ -7,7 +7,7 @@ SOPS_CONFIG = "{{config_root}}/.sops.yaml"
 SOPS_AGE_KEY_FILE = "{{config_root}}/age.key"
 
 [tools]
-uv = "0.13.17"
+uv = "0.14.0"
 age = "1.4.0"
 cloudflared = "2026.12.1"
 flux2 = "2.10.2"
