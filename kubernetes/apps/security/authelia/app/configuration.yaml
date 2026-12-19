@@ -25,6 +25,7 @@ access_control:
     - librarian.${SECRET_DOMAIN}
     - cleanuparr.${SECRET_DOMAIN}
     - sports.${SECRET_DOMAIN}
+    - recyclarr.${SECRET_DOMAIN}
     - colony-admin.${SECRET_DOMAIN}
     - tactics-admin.${SECRET_DOMAIN}
     - tds-admin.${SECRET_DOMAIN}

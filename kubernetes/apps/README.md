@@ -65,9 +65,12 @@ Recreate to avoid concurrent access to local application data and USB devices.
 
 Restore guards mount only their existing config claim read-only at `/restore`.
 Application mounts retain their paths, claims, NFS exports and security contexts.
-Mosquitto retains its listener configuration and service address. Recyclarr retains
-its persistent state and Forbid concurrency policy. Vaultwarden's obsolete separate
-WebSocket listener was removed; current releases serve it on the HTTP port.
+Mosquitto retains its listener configuration and service address. Recyclarr uses
+its existing state volume and schedules daily syncs from its server. Open
+<https://recyclarr.lokiraze.dev> on the internal network and sign in with Authelia.
+The UI shows the Git-managed Sonarr and Radarr instances as read-only and can run
+syncs for them. Vaultwarden's obsolete separate WebSocket listener was removed;
+current releases serve it on the HTTP port.
 
 ## Whisparr Eros v3
 

@@ -23,7 +23,7 @@ def test_only_lokiraze_can_open_apps_and_failures_deny_access(app, host, port):
     assert access['default_policy'] == 'deny'
     assert access['rules'] == [{
         'domain': [host + '.${SECRET_DOMAIN}' for _, host, _ in APPS]
-        + ['zwave.${SECRET_DOMAIN}', 'cctv.${SECRET_DOMAIN}', 'librarian.${SECRET_DOMAIN}', 'cleanuparr.${SECRET_DOMAIN}', 'sports.${SECRET_DOMAIN}']
+        + ['zwave.${SECRET_DOMAIN}', 'cctv.${SECRET_DOMAIN}', 'librarian.${SECRET_DOMAIN}', 'cleanuparr.${SECRET_DOMAIN}', 'sports.${SECRET_DOMAIN}', 'recyclarr.${SECRET_DOMAIN}']
         + [host + '.${SECRET_DOMAIN}' for host in GAME_ADMINS],
         'subject': 'user:lokiraze', 'policy': 'one_factor',
     }]
@@ -63,6 +63,34 @@ def test_calibre_web_uses_native_login_on_the_internal_gateway():
     ks = read(directory.parent / 'ks.yaml')['spec']
     assert ks['prune'] is True
     assert {'name': 'cluster-apps-authelia'} not in ks.get('dependsOn', [])
+
+
+def test_recyclarr_ui_and_api_require_authelia():
+    directory = SONARR.parent.parent / 'recyclarr/app'
+    route = read(directory / 'httproute.yaml')['spec']
+    assert route['hostnames'] == ['recyclarr.${SECRET_DOMAIN}']
+    assert route['parentRefs'] == [{'name': 'envoy-internal', 'namespace': 'network', 'sectionName': 'https'}]
+    assert route['rules'] == [{'backendRefs': [{'name': 'recyclarr', 'port': 7982}]}]
+    policy = read(directory / 'securitypolicy.yaml')['spec']
+    assert policy['targetRefs'] == [{'group': 'gateway.networking.k8s.io', 'kind': 'HTTPRoute', 'name': 'recyclarr'}]
+    assert policy['extAuth']['failOpen'] is False
+    assert policy['extAuth']['http']['backendRefs'] == [{'name': 'authelia', 'namespace': 'security', 'port': 9091}]
+    assert policy['extAuth']['http']['path'] == '/api/authz/ext-authz/'
+    network = read(directory / 'networkpolicy.yaml')['spec']
+    assert network['podSelector'] == {'matchLabels': {'app.kubernetes.io/name': 'recyclarr'}}
+    assert network['policyTypes'] == ['Ingress']
+    assert network['ingress'] == [{
+        'from': [{
+            'namespaceSelector': {'matchLabels': {'kubernetes.io/metadata.name': 'network'}},
+            'podSelector': {'matchLabels': {'gateway.envoyproxy.io/owning-gateway-name': 'envoy-internal'}},
+        }],
+        'ports': [{'protocol': 'TCP', 'port': 7982}],
+    }]
+    resources = read(directory / 'kustomization.yaml')['resources']
+    for filename in ('httproute.yaml', 'securitypolicy.yaml', 'networkpolicy.yaml'):
+        assert './' + filename in resources
+    assert not (directory / 'api-httproute.yaml').exists()
+    assert {'name': 'cluster-apps-authelia'} in read(directory.parent / 'ks.yaml')['spec']['dependsOn']
 
 
 def test_calibre_web_disables_saved_proxy_login_on_a_restored_database(tmp_path):

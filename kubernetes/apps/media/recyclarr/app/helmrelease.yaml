@@ -33,8 +33,12 @@ spec:
       createDefaultServiceAccount: false
     controllers:
       main:
-        type: cronjob
+        type: deployment
+        replicas: 1
+        strategy: Recreate
         forceRename: recyclarr
+        annotations:
+          reloader.stakater.com/auto: 'true'
         containers:
           recyclarr:
             image:
@@ -48,26 +52,42 @@ spec:
                 name: recyclarr
             probes:
               liveness:
-                enabled: false
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: 7983
               readiness:
-                enabled: false
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 7983
+                  periodSeconds: 5
               startup:
-                enabled: false
-        cronjob:
-          schedule: '@daily'
-          concurrencyPolicy: Forbid
-          ttlSecondsAfterFinished: 86400
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: 7983
+                  periodSeconds: 2
+                  failureThreshold: 150
         pod:
-          automountServiceAccountToken: true
-          enableServiceLinks: true
+          automountServiceAccountToken: false
+          enableServiceLinks: false
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
             fsGroup: 1000
-          restartPolicy: OnFailure
     service:
       main:
-        enabled: false
+        controller: main
+        ports:
+          http:
+            port: 7982
     persistence:
       config:
         enabled: true

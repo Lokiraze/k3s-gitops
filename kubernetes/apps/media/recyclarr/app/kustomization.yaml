@@ -7,6 +7,9 @@ resources:
 - ./state-pvc.yaml
 - ./secret.sops.yaml
 - ./helmrelease.yaml
+- ./httproute.yaml
+- ./securitypolicy.yaml
+- ./networkpolicy.yaml
 configMapGenerator:
 - name: recyclarr-configmap
   files:

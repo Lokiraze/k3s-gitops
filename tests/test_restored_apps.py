@@ -95,10 +95,17 @@ def test_prometheus_route_uses_verified_internal_http_service():
     assert route['rules'][0]['backendRefs'] == [{'name': 'kube-prometheus-stack-prometheus', 'port': 9090}]
 
 
-def test_recyclarr_preserves_state_between_nonoverlapping_jobs():
+def test_recyclarr_preserves_state_across_server_restarts():
     base = ROOT / 'kubernetes/apps/media/recyclarr/app'
     values = yaml.safe_load((base / 'helmrelease.yaml').read_text())['spec']['values']
-    assert values['controllers']['main']['cronjob']['concurrencyPolicy'] == 'Forbid'
+    controller = values['controllers']['main']
+    assert controller['type'] == 'deployment'
+    assert controller['replicas'] == 1
+    assert controller['strategy'] == 'Recreate'
+    assert controller['annotations']['reloader.stakater.com/auto'] == 'true'
+    container = controller['containers']['recyclarr']
+    assert 'command' not in container and 'args' not in container
+    assert container['probes']['readiness']['spec']['httpGet'] == {'path': '/readyz', 'port': 7983}
     assert values['persistence']['config']['existingClaim'] == 'recyclarr-state'
     assert values['persistence']['config']['type'] == 'persistentVolumeClaim'
     assert values['persistence']['config']['advancedMounts']['main']['recyclarr'] == [
