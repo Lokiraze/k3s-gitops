@@ -67,6 +67,9 @@ def test_calibre_web_uses_native_login_on_the_internal_gateway():
 
 def test_recyclarr_ui_and_api_require_authelia():
     directory = SONARR.parent.parent / 'recyclarr/app'
+    values = read(directory / 'helmrelease.yaml')['spec']['values']
+    env = values['controllers']['main']['containers']['recyclarr']['env']
+    assert env['RECYCLARR_AUTH_DISABLED'] == 'true'
     route = read(directory / 'httproute.yaml')['spec']
     assert route['hostnames'] == ['recyclarr.${SECRET_DOMAIN}']
     assert route['parentRefs'] == [{'name': 'envoy-internal', 'namespace': 'network', 'sectionName': 'https'}]
