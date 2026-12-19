@@ -150,7 +150,7 @@ spec:
           app:
             image:
               repository: barassistant/salt-rim
-              tag: 5.15.0@sha256:1cf7496468db41009dac504f6344667e7c53acff3ceff3be65ef3d25570092f1
+              tag: 5.15.1@sha256:ec316d168789fbd16a36c40a390e594c516df9a40ebbb56cc2948b556e1ecd2e
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
