@@ -40,7 +40,7 @@ spec:
           calibre-web:
             image: &calibre-web-image
               repository: ghcr.io/linuxserver/calibre-web
-              tag: latest@sha256:39dd1ddce2d6f680abeaa5377c734fb0c13b3632778eeca4a37e94806c5d8f3a
+              tag: latest@sha256:280408b88e21b7ea835ab8b2840ac042fe82b22dfa06623439dafe1c88ead430
             env:
               DOCKER_MODS: ghcr.io/themepark-dev/theme.park:calibre-web
               TP_DOMAIN: theme-park.${SECRET_DOMAIN}
