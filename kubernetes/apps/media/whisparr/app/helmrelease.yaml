@@ -40,7 +40,7 @@ spec:
           whisparr:
             image:
               repository: ghcr.io/hotio/whisparr
-              tag: v3-3.6.5-release.1886@sha256:5f4037f8d70291043016312495c10e4d328ad406da1a755e4e486c7bdcf5e2fb
+              tag: v3-3.6.5-release.1886@sha256:73ac17e4e9e996260818e41121c82402e85a68789b74f318559c75e4e8d37c10
             env:
               WHISPARR__AUTH__METHOD: External
               WHISPARR__AUTH__REQUIRED: Enabled
