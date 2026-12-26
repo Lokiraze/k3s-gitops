@@ -37,7 +37,7 @@ spec:
           sportarr:
             image:
               repository: docker.io/sportarr/sportarr
-              tag: latest@sha256:d02b617b77e18972eb09980d7c3ad17994d9172b637773ac961bdb01398d8bc5
+              tag: latest@sha256:31a0dc9cdf6543e7668d5a5b82d5136947cf31763ad0ce8d037d3e55b0ef3155
             env:
               TZ: ${TIMEZONE}
               PUID: '568'
