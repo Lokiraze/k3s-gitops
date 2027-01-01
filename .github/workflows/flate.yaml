@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install Flate
-        uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
+        uses: home-operations/flate/action@6049081f759d84ce77f8d15d3fbd865a8361c677 # v0.8.4
 
       - name: Run Flate
         id: flate
