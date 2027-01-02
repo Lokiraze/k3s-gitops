@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sync
-          image: docker.io/zensical/zensical:0.1.7@sha256:15a49523da2c9c2b306f7aa757ce97dbfab7b7aede0fc157e322a2013c01f75c
+          image: docker.io/zensical/zensical:0.1.9@sha256:501f58ad4be0bdffa566cd722df74530c847cb0329a75e951a829d88fc5dfeb1
           command: [python, -u, /config/sync.py]
           env:
             - name: DESIGN_URL
